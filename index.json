@@ -1,0 +1,368 @@
+{
+ "recupere_utc": "2026-12-12T05:38",
+ "derniere": "202612120000",
+ "cartes": [
+  {
+   "analyse_utc": "2026-12-11 00:00",
+   "nb": "DWD_20261211-0000_nb.png"
+  },
+  {
+   "analyse_utc": "2026-12-11 06:00",
+   "nb": "DWD_20261211-0600_nb.png"
+  },
+  {
+   "analyse_utc": "2026-12-11 12:00",
+   "nb": "DWD_20261211-1200_nb.png"
+  },
+  {
+   "analyse_utc": "2026-12-11 18:00",
+   "nb": "DWD_20261211-1800_nb.png"
+  },
+  {
+   "analyse_utc": "2026-12-12 00:00",
+   "nb": "DWD_20261212-0000_nb.png",
+   "couleur": "DWD_20261212-0000_couleur.png"
+  }
+ ],
+ "previsions": [
+  {
+   "type": "pression",
+   "run_utc": "2026-12-11 00:00",
+   "echeance_h": 36,
+   "valable_utc": "2026-12-12 12:00",
+   "fichier": "PREV_pression_20261212-1200.png"
+  },
+  {
+   "type": "pression",
+   "run_utc": "2026-12-11 00:00",
+   "echeance_h": 60,
+   "valable_utc": "2026-12-13 12:00",
+   "fichier": "PREV_pression_20261213-1200.png"
+  },
+  {
+   "type": "pression",
+   "run_utc": "2026-12-11 00:00",
+   "echeance_h": 84,
+   "valable_utc": "2026-12-14 12:00",
+   "fichier": "PREV_pression_20261214-1200.png"
+  },
+  {
+   "type": "pluie24h",
+   "run_utc": "2026-12-12 00:00",
+   "echeance_h": 30,
+   "valable_utc": "2026-12-13 06:00",
+   "fichier": "PREV_pluie24h_20261213-0600.png"
+  },
+  {
+   "type": "pluie24h",
+   "run_utc": "2026-12-12 00:00",
+   "echeance_h": 54,
+   "valable_utc": "2026-12-14 06:00",
+   "fichier": "PREV_pluie24h_20261214-0600.png"
+  },
+  {
+   "type": "pluie24h",
+   "run_utc": "2026-12-12 00:00",
+   "echeance_h": 78,
+   "valable_utc": "2026-12-15 06:00",
+   "fichier": "PREV_pluie24h_20261215-0600.png"
+  }
+ ],
+ "vigilance": {
+  "source": "MeteoAlarm (Météo-France)",
+  "departement": "Alpes-Maritimes",
+  "alertes": [
+   {
+    "evenement": "Vigilance jaune avalanches",
+    "niveau": "2; yellow; Moderate",
+    "debut": "2026-12-13T00:00:00+01:00",
+    "fin": "2026-12-14T00:00:00+01:00",
+    "description": "Des phénomènes habituels dans la région mais occasionnellement et localement dangereux sont prévus (exemple : mistral, orage d'été, montée des eaux, fortes vagues submergeant le littoral)."
+   },
+   {
+    "evenement": "Vigilance jaune avalanches",
+    "niveau": "2; yellow; Moderate",
+    "debut": "2026-12-12T06:00:07+01:00",
+    "fin": "2026-12-13T00:00:00+01:00",
+    "description": "Des phénomènes habituels dans la région mais occasionnellement et localement dangereux sont prévus (exemple : mistral, orage d'été, montée des eaux, fortes vagues submergeant le littoral)."
+   }
+  ],
+  "statut": "ok"
+ },
+ "propagation": {
+  "flux_10cm": [
+   {
+    "time_tag": "2026-12-11T17:00:00",
+    "frequency": 2800,
+    "flux": 112.0,
+    "reporting_schedule": "Morning",
+    "avg_begin_date": null,
+    "ninety_day_mean": null,
+    "rec_count": null
+   },
+   {
+    "time_tag": "2026-12-11T20:00:00",
+    "frequency": 2800,
+    "flux": 111.0,
+    "reporting_schedule": "Noon",
+    "avg_begin_date": "2026-09-13T20:00:00",
+    "ninety_day_mean": 110.0,
+    "rec_count": 90
+   },
+   {
+    "time_tag": "2026-12-11T22:00:00",
+    "frequency": 2800,
+    "flux": 112.0,
+    "reporting_schedule": "Afternoon",
+    "avg_begin_date": null,
+    "ninety_day_mean": null,
+    "rec_count": null
+   }
+  ],
+  "kp_3h": [
+   {
+    "time_tag": "2026-12-11T00:00:00",
+    "Kp": 3.0,
+    "a_running": 15,
+    "station_count": 8
+   },
+   {
+    "time_tag": "2026-12-11T03:00:00",
+    "Kp": 2.0,
+    "a_running": 7,
+    "station_count": 8
+   },
+   {
+    "time_tag": "2026-12-11T06:00:00",
+    "Kp": 0.67,
+    "a_running": 3,
+    "station_count": 8
+   },
+   {
+    "time_tag": "2026-12-11T09:00:00",
+    "Kp": 1.33,
+    "a_running": 5,
+    "station_count": 8
+   },
+   {
+    "time_tag": "2026-12-11T12:00:00",
+    "Kp": 2.33,
+    "a_running": 9,
+    "station_count": 8
+   },
+   {
+    "time_tag": "2026-12-11T15:00:00",
+    "Kp": 2.67,
+    "a_running": 12,
+    "station_count": 8
+   },
+   {
+    "time_tag": "2026-12-11T18:00:00",
+    "Kp": 1.33,
+    "a_running": 5,
+    "station_count": 8
+   },
+   {
+    "time_tag": "2026-12-11T21:00:00",
+    "Kp": 2.33,
+    "a_running": 9,
+    "station_count": 8
+   },
+   {
+    "time_tag": "2026-12-12T00:00:00",
+    "Kp": 2.33,
+    "a_running": 9,
+    "station_count": 8
+   }
+  ],
+  "echelles_noaa": {
+   "0": {
+    "DateStamp": "2026-12-12",
+    "TimeStamp": "05:36:00",
+    "R": {
+     "Scale": "0",
+     "Text": "none",
+     "MinorProb": null,
+     "MajorProb": null
+    },
+    "S": {
+     "Scale": "0",
+     "Text": "none",
+     "Prob": null
+    },
+    "G": {
+     "Scale": null,
+     "Text": null
+    }
+   },
+   "1": {
+    "DateStamp": "2026-12-12",
+    "TimeStamp": "05:36:00",
+    "R": {
+     "Scale": null,
+     "Text": null,
+     "MinorProb": "20",
+     "MajorProb": "1"
+    },
+    "S": {
+     "Scale": null,
+     "Text": null,
+     "Prob": "1"
+    },
+    "G": {
+     "Scale": "0",
+     "Text": "none"
+    }
+   },
+   "2": {
+    "DateStamp": "2026-12-13",
+    "TimeStamp": "00:00:00",
+    "R": {
+     "Scale": null,
+     "Text": null,
+     "MinorProb": "15",
+     "MajorProb": "1"
+    },
+    "S": {
+     "Scale": null,
+     "Text": null,
+     "Prob": "1"
+    },
+    "G": {
+     "Scale": "0",
+     "Text": "none"
+    }
+   },
+   "3": {
+    "DateStamp": "2026-12-14",
+    "TimeStamp": "00:00:00",
+    "R": {
+     "Scale": null,
+     "Text": null,
+     "MinorProb": "15",
+     "MajorProb": "1"
+    },
+    "S": {
+     "Scale": null,
+     "Text": null,
+     "Prob": "1"
+    },
+    "G": {
+     "Scale": "0",
+     "Text": "none"
+    }
+   },
+   "-1": {
+    "DateStamp": "2026-12-11",
+    "TimeStamp": "05:36:00",
+    "R": {
+     "Scale": "0",
+     "Text": "none",
+     "MinorProb": null,
+     "MajorProb": null
+    },
+    "S": {
+     "Scale": "0",
+     "Text": "none",
+     "Prob": null
+    },
+    "G": {
+     "Scale": "0",
+     "Text": "none"
+    }
+   }
+  },
+  "hamqsl": {
+   "source": "N0NBH",
+   "updated": "12 Dec 2026 0537 GMT",
+   "solarflux": "111",
+   "aindex": "8",
+   "kindex": "2",
+   "kindexnt": "No Report",
+   "xray": "B6.4",
+   "sunspots": "66",
+   "heliumline": "108.8",
+   "protonflux": "12",
+   "electonflux": "3520",
+   "aurora": "3",
+   "normalization": "1.99",
+   "latdegree": "65.6",
+   "solarwind": "438.6",
+   "magneticfield": "-1.0",
+   "geomagfield": "QUIET",
+   "signalnoise": "S1-S2",
+   "fof2": "",
+   "muffactor": "",
+   "muf": "NoRpt",
+   "bandes_hf": [
+    {
+     "bandes": "80m-40m",
+     "moment": "day",
+     "etat": "Fair"
+    },
+    {
+     "bandes": "30m-20m",
+     "moment": "day",
+     "etat": "Good"
+    },
+    {
+     "bandes": "17m-15m",
+     "moment": "day",
+     "etat": "Fair"
+    },
+    {
+     "bandes": "12m-10m",
+     "moment": "day",
+     "etat": "Poor"
+    },
+    {
+     "bandes": "80m-40m",
+     "moment": "night",
+     "etat": "Good"
+    },
+    {
+     "bandes": "30m-20m",
+     "moment": "night",
+     "etat": "Good"
+    },
+    {
+     "bandes": "17m-15m",
+     "moment": "night",
+     "etat": "Fair"
+    },
+    {
+     "bandes": "12m-10m",
+     "moment": "night",
+     "etat": "Poor"
+    }
+   ],
+   "vhf": [
+    {
+     "phenomene": "vhf-aurora",
+     "zone": "northern_hemi",
+     "etat": "Band Closed"
+    },
+    {
+     "phenomene": "E-Skip",
+     "zone": "europe",
+     "etat": "Band Closed"
+    },
+    {
+     "phenomene": "E-Skip",
+     "zone": "north_america",
+     "etat": "Band Closed"
+    },
+    {
+     "phenomene": "E-Skip",
+     "zone": "europe_6m",
+     "etat": "Band Closed"
+    },
+    {
+     "phenomene": "E-Skip",
+     "zone": "europe_4m",
+     "etat": "Band Closed"
+    }
+   ]
+  }
+ }
+}
