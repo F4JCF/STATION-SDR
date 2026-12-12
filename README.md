@@ -252,6 +252,38 @@ Dans l'appli, la vignette « Balises de détresse » a trois onglets :
 406 MHz, 121,5 MHz et Goniométrie (relèvements des équipes, tracé sur la
 carte, zone probable, compte rendu à copier).
 
+## Station sur un PC Linux Mint (à la place du Raspberry Pi)
+
+Toute la partie « station » (ce qui tourne habituellement sur le Pi) peut
+être installée sur un PC dédié, allumé en continu, sous **Linux Mint 22**
+(ou Ubuntu 24.04 / Debian 12), avec les mêmes modules : ADS-B, AIS, APRS VHF
+et ISS, balises 406 MHz, veille 121,5 MHz, POCSAG, capteurs 433/868 MHz,
+radiosondes, satellites Meteor-M / SSTV, OpenWebRX, SvxLink, Winlink,
+météo METAR et surveillance.
+
+1. Brancher la clé RTL-SDR sur le PC.
+2. (Conseillé) Copier sur le PC la dernière sauvegarde faite par l'appli
+   (`Documents\STATION-SDR\Sauvegardes\station-sdr-config-….tar.gz`).
+3. Ouvrir un terminal et lancer (remplacer `vX.Y.Z` par la dernière version) :
+
+```
+curl -fsSL https://raw.githubusercontent.com/F4JCF/STATION-SDR/vX.Y.Z/linux-pc/install_station_mint.sh \
+     | sudo bash -s vX.Y.Z ~/station-sdr-config-AAAAMMJJ-HHMM.tar.gz
+```
+
+Sans sauvegarde, ne pas mettre le dernier argument. Durée : 30 à 60 minutes.
+Un bilan s'affiche à la fin ; le journal complet est dans
+`/var/log/station-sdr-install.log`. Redémarrer ensuite le PC.
+
+Le script crée un compte de service `f4jcf` s'il n'existe pas, désactive la
+mise en veille (et l'effet du couvercle sur un portable), installe le serveur
+SSH, et fait démarrer la station avec le PC. Dans l'appli, mettre l'adresse
+du PC à la place de celle du Pi (ou réserver l'ancienne adresse du Pi pour ce
+PC dans la Freebox). Différences avec le Pi : la carte son de SvxLink est à
+régler (`AUDIO_DEV` dans `/etc/svxlink/svxlink.conf`, SvxLink reste arrêté
+jusque-là), l'écran Nextion n'est pas pris en charge, l'indicateur
+« Alimentation » (sous-tension du Pi) affiche « — ».
+
 ## Linux
 
 Chaque version publie aussi un exécutable Linux prêt à lancer (aucune

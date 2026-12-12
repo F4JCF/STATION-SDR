@@ -1,0 +1,13 @@
+[Unit]
+Description=Meteo locale METAR (port 5001)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=f4jcf
+ExecStart=/usr/bin/python3 /usr/local/bin/meteo_local.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

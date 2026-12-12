@@ -67,6 +67,7 @@ step "Clé RTL-SDR : pilote TV désactivé" dvb_blacklist
 step "ADS-B (readsb + tar1090)" adsb
 step "Service de bascule de la clé" run_remote install_sdr_switch.sh
 step "Surveillance et notifications" run_remote install_station_monitor.sh "$REF"
+step "Météo METAR et API des services" run_remote install_meteo_services.sh "$REF"
 step "API APRS (Direwolf)" aprs_api
 step "AIS (AIS-catcher)" run_remote install_ais.sh
 step "Capteurs 433, APRS ISS, veille 121,5" run_remote install_extras.sh "$REF"

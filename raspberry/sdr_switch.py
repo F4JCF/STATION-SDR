@@ -324,11 +324,35 @@ def _read(path: str):
         return None
 
 
+def _pc_cpu_temp():
+    """PC (station sous Linux Mint) : température du processeur lue sur la
+    sonde coretemp (Intel), k10temp (AMD) ou acpitz, dans cet ordre."""
+    import glob
+    found = {}
+    for d in glob.glob("/sys/class/hwmon/hwmon*"):
+        name = _read(os.path.join(d, "name"))
+        t = _read(os.path.join(d, "temp1_input"))
+        if name and t and t.lstrip("-").isdigit():
+            found.setdefault(name, round(int(t) / 1000, 1))
+    for name in ("coretemp", "k10temp", "zenpower", "acpitz"):
+        if name in found:
+            return found[name]
+    return None
+
+
+def _pc_model():
+    parts = [_read("/sys/class/dmi/id/sys_vendor"), _read("/sys/class/dmi/id/product_name")]
+    txt = " ".join(p for p in parts if p and "filled" not in p.lower())
+    return txt or None
+
+
 def _health() -> dict:
     out = {"time": time.time()}
     t = _read("/sys/class/thermal/thermal_zone0/temp")
     out["cpu_temp_c"] = round(int(t) / 1000, 1) if t and t.isdigit() else None
-    out["model"] = _read("/proc/device-tree/model")
+    if out["cpu_temp_c"] is None or not os.path.exists("/proc/device-tree/model"):
+        out["cpu_temp_c"] = _pc_cpu_temp() or out["cpu_temp_c"]
+    out["model"] = _read("/proc/device-tree/model") or _pc_model()
     out["hostname"] = os.uname().nodename
     out["kernel"] = os.uname().release
 
@@ -387,6 +411,7 @@ LOG_UNITS = {
     "pocsag": "POCSAG (multimon-ng)",
     "docker:radiosonde_auto_rx": "Radiosondes (auto_rx)",
     "meteor-api": "Satellites (planification)", "meteor-rx": "Satellites (réception)",
+    "meteo-local": "Météo locale (METAR)", "station-api": "API des services",
 }
 
 # Fichiers de configuration inclus dans la sauvegarde.
@@ -515,6 +540,10 @@ PI_FILES = [
     ("raspberry/listen_api.py", "/usr/local/bin/listen_api.py", 0o755),
     ("raspberry/nextion_station.py", "/usr/local/bin/nextion_station.py", 0o755),
     ("raspberry/listen.service", "/etc/systemd/system/listen.service", 0o644),
+    ("raspberry/meteo_local.py", "/usr/local/bin/meteo_local.py", 0o755),
+    ("raspberry/station_api.py", "/usr/local/bin/station_api.py", 0o755),
+    ("raspberry/meteo-local.service", "/etc/systemd/system/meteo-local.service", 0o644),
+    ("raspberry/station-api.service", "/etc/systemd/system/station-api.service", 0o644),
     ("raspberry/meteor-api.service", "/etc/systemd/system/meteor-api.service", 0o644),
     ("raspberry/meteor-rx.service", "/etc/systemd/system/meteor-rx.service", 0o644),
 ]
@@ -610,7 +639,8 @@ def _update_pi(ref: str) -> None:
             os.replace(tmp, dest)
         say(f"{len(fetched)} fichier(s) installé(s)")
         _systemctl("daemon-reload")
-        for unit in ("aprs-api", "svxlink-api", "station-monitor", "meteor-api", "nextion-station"):
+        for unit in ("aprs-api", "svxlink-api", "station-monitor", "meteor-api", "nextion-station",
+                     "meteo-local", "station-api"):
             if _systemctl("is-enabled", f"{unit}.service").stdout.strip() == "enabled":
                 _systemctl("restart", f"{unit}.service")
                 say(f"  {unit} redémarré")

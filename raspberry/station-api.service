@@ -1,0 +1,12 @@
+[Unit]
+Description=Etat et redemarrage des services (port 5003)
+After=network-online.target
+
+[Service]
+User=root
+ExecStart=/usr/bin/python3 /usr/local/bin/station_api.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
