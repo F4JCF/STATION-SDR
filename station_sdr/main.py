@@ -3446,9 +3446,46 @@ class App(SaterMixin, PocsagMixin, MaintMixin, FeedsMixin, RadiosondeMixin, Miss
         self._alert_seen = {}             # clé -> horodatage du dernier signalement
         self._alert_window = None
         self._alert_started = time.time()
+        self._alert_win = None            # fenêtre d'alerte unique (réutilisée)
+        self._alert_pending = []          # alertes non encore acquittées
+        self._start_freeze_watchdog()
+
+    # Garde-fou « appli figée » : le fil principal (Tkinter) bat toutes les
+    # 5 s ; si ce battement s'arrête plus de 45 s, un fil de surveillance
+    # écrit la pile de TOUS les fils dans station_sdr_freeze.log, pour savoir
+    # exactement où l'appli s'est bloquée.
+    FREEZE_LOG_PATH = os.path.join(os.path.expanduser("~"), "station_sdr_freeze.log")
+
+    def _start_freeze_watchdog(self):
+        self._heartbeat = time.monotonic()
+
+        def beat():
+            self._heartbeat = time.monotonic()
+            self.after(5000, beat)
+
+        def watch():
+            dumped = False
+            while not self._stop_event.wait(10):
+                late = time.monotonic() - self._heartbeat
+                if late > 45 and not dumped:
+                    dumped = True
+                    try:
+                        import faulthandler
+                        with open(self.FREEZE_LOG_PATH, "a", encoding="utf-8") as f:
+                            f.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} : interface figée "
+                                    f"depuis {late:.0f} s (v{__version__}) ===\n")
+                            f.flush()
+                            faulthandler.dump_traceback(file=f, all_threads=True)
+                    except Exception:
+                        pass
+                elif late < 15:
+                    dumped = False
+
+        self.after(5000, beat)
+        threading.Thread(target=watch, daemon=True, name="freeze-watchdog").start()
 
     def _raise_alert(self, key, title, text, cooldown=1800):
-        """Signale un événement de sécurité : fenêtre au premier plan, son,
+        """Signale un événement de sécurité : fenêtre d'alerte, son,
         pastille dans le bandeau et historique. Une même alerte (même clé)
         n'est re-signalée qu'après `cooldown` secondes."""
         now = time.time()
@@ -3456,56 +3493,105 @@ class App(SaterMixin, PocsagMixin, MaintMixin, FeedsMixin, RadiosondeMixin, Miss
         self._alert_seen[key] = now
         if last is not None and now - last < cooldown:
             return
+        # Ménage : le dictionnaire ne doit pas grossir indéfiniment.
+        if len(self._alert_seen) > 2000:
+            self._alert_seen = {k: t for k, t in self._alert_seen.items() if now - t < 6 * 3600}
         self._alerts.insert(0, {"time": now, "title": title, "text": text})
-        self._mission_log("Alerte", f"{title} — {text.splitlines()[0] if text else ''}")
         del self._alerts[100:]
-        self._update_alert_chip()
+        for step in (lambda: self._mission_log("Alerte", f"{title} — {text.splitlines()[0] if text else ''}"),
+                     self._update_alert_chip,
+                     lambda: self._tray_notify(f"⚠ {title}", text)):
+            try:
+                step()
+            except Exception:
+                _log_crash(traceback.format_exc(), context="alerte")
         if self.config_data.get("alert_sound", True):
             self._alert_sound()
-        self._tray_notify(f"⚠ {title}", text)
-        # Garde-fou : jamais plus de 3 fenêtres d'alerte empilées ; au-delà,
-        # l'alerte reste dans le bandeau et l'historique.
-        open_ = [w for w in getattr(self, "_alert_popups", []) if w.winfo_exists()]
-        if len(open_) < 3:
-            self._show_alert_popup(title, text)
+        try:
+            self._show_alert_popup(title, text, now)
+        except Exception:
+            _log_crash(traceback.format_exc(), context="fenêtre d'alerte")
 
     def _alert_sound(self):
+        # Une seule sonnerie à la fois : une rafale d'alertes ne doit pas
+        # empiler des lecteurs audio.
+        if getattr(self, "_alert_sound_busy", False):
+            return
+        self._alert_sound_busy = True
+
         def play():
-            if not plat.alert_sound():
-                try:
-                    self.after(0, self.bell)
-                except Exception:
-                    pass
+            try:
+                if not plat.alert_sound():
+                    try:
+                        self.after(0, self.bell)
+                    except Exception:
+                        pass
+            finally:
+                self._alert_sound_busy = False
         threading.Thread(target=play, daemon=True).start()
 
-    def _show_alert_popup(self, title, text):
-        win = tk.Toplevel(self)
-        win.title(f"Alerte — {title}")
-        win.configure(bg=theme.BG_CARD)
-        win.attributes("-topmost", True)
-        win.resizable(False, False)
-        head = tk.Frame(win, bg=theme.RED)
-        head.pack(fill="x")
-        tk.Label(head, text=f"⚠  {title}", bg=theme.RED, fg="#0b0f17", font=("Segoe UI", theme.fs(14), "bold"),
-                 padx=16, pady=10).pack(anchor="w")
-        tk.Label(win, text=text, bg=theme.BG_CARD, fg=theme.TEXT, font=theme.FONT_BODY, justify="left",
-                 wraplength=theme.px(460), padx=16, pady=14).pack(anchor="w")
-        tk.Label(win, text=time.strftime("Le %d/%m/%Y à %H:%M:%S"), bg=theme.BG_CARD, fg=theme.MUTED,
-                 font=theme.FONT_SUBTITLE, padx=16).pack(anchor="w")
-        row = tk.Frame(win, bg=theme.BG_CARD)
-        row.pack(fill="x", padx=16, pady=14)
-        ttk.Button(row, text="OK", style="Accent.TButton", command=win.destroy).pack(side="right")
-        ttk.Button(row, text="Historique des alertes", style="Flat.TButton",
-                   command=lambda: (win.destroy(), self._show_alert_history())).pack(side="right", padx=(0, 8))
-        self._alert_popups = [w for w in getattr(self, "_alert_popups", []) if w.winfo_exists()] + [win]
-        offset = (len(self._alert_popups) - 1) * 36
-        win.update_idletasks()
-        x = self.winfo_rootx() + (self.winfo_width() - win.winfo_width()) // 2 + offset
-        y = self.winfo_rooty() + 120 + offset
-        win.geometry(f"+{max(0, x)}+{max(0, y)}")
+    def _show_alert_popup(self, title, text, when=None):
+        """UNE seule fenêtre d'alerte, qui regroupe toutes les alertes non
+        acquittées (au lieu d'empiler des fenêtres). Elle passe au premier
+        plan 15 s puis redevient une fenêtre normale, se ferme par OK, la
+        croix ou Échap, et ne vole jamais le clavier."""
+        self._alert_pending.insert(0, {"time": when or time.time(), "title": title, "text": text})
+        del self._alert_pending[20:]
+        win = self._alert_win
+        if win is None or not win.winfo_exists():
+            win = self._alert_win = tk.Toplevel(self)
+            win.title("Alerte — STATION-SDR")
+            win.configure(bg=theme.BG_CARD)
+            win.resizable(False, False)
+            head = tk.Frame(win, bg=theme.RED)
+            head.pack(fill="x")
+            win._head = tk.Label(head, bg=theme.RED, fg="#0b0f17", font=("Segoe UI", theme.fs(14), "bold"),
+                                 padx=16, pady=10)
+            win._head.pack(anchor="w")
+            win._body = tk.Label(win, bg=theme.BG_CARD, fg=theme.TEXT, font=theme.FONT_BODY, justify="left",
+                                 wraplength=theme.px(520), padx=16, pady=14, anchor="w")
+            win._body.pack(fill="x", anchor="w")
+            row = tk.Frame(win, bg=theme.BG_CARD)
+            row.pack(fill="x", padx=16, pady=14)
+
+            def close(_e=None):
+                self._alert_pending.clear()
+                try:
+                    win.destroy()
+                except tk.TclError:
+                    pass
+
+            ttk.Button(row, text="OK", style="Accent.TButton", command=close).pack(side="right")
+            ttk.Button(row, text="Historique des alertes", style="Flat.TButton",
+                       command=lambda: (close(), self._show_from_tray(), self._show_alert_history())
+                       ).pack(side="right", padx=(0, 8))
+            win.protocol("WM_DELETE_WINDOW", close)
+            win.bind("<Escape>", close)
+            win.update_idletasks()
+            x = self.winfo_rootx() + (self.winfo_width() - win.winfo_width()) // 2
+            y = self.winfo_rooty() + 120
+            win.geometry(f"+{max(0, x)}+{max(0, y)}")
+        pend = self._alert_pending
+        win._head.config(text=f"⚠  {pend[0]['title']}" if len(pend) == 1
+                         else f"⚠  {len(pend)} alertes non lues")
+        lines = []
+        for a in pend[:6]:
+            first = (a["text"] or "").strip()
+            if len(pend) > 1:
+                first = first.splitlines()[0] if first else ""
+                lines.append(f"{time.strftime('%H:%M:%S', time.localtime(a['time']))}  {a['title']}\n    {first[:120]}")
+            else:
+                lines.append(f"{first}\n\n{time.strftime('Le %d/%m/%Y à %H:%M:%S', time.localtime(a['time']))}")
+        if len(pend) > 6:
+            lines.append(f"… et {len(pend) - 6} autre(s) : voir l'historique des alertes.")
+        win._body.config(text="\n".join(lines))
         try:
+            win.deiconify()
             win.lift()
-            win.focus_force()
+            win.attributes("-topmost", True)
+            if getattr(win, "_untop", None):
+                self.after_cancel(win._untop)
+            win._untop = self.after(15000, lambda: win.winfo_exists() and win.attributes("-topmost", False))
         except tk.TclError:
             pass
 
